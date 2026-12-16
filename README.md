@@ -22,6 +22,15 @@ What I measured:
 * Restart trials, three each (evidence 13): without a preStop sleep the load generator saw 3, 5 and 3 connection errors. With a 5 second preStop sleep it saw 0, 0 and 0.
 * Liveness (evidence 14): a stand in server, not the real app, answers for 20 seconds and then deadlocks. hang-noprobe has no probe: it stayed Running with 0 restarts while it stopped answering. hang-probe has a liveness probe: the probe timed out, Kubernetes killed the container and its restart count went to 1.
 
+## Stage 3: GitOps with Argo CD (gitops folder, evidence 15 to 17)
+
+Argo CD v3.6.4 installed on the kind cluster from a pinned manifest. One Application, kubelab-demo, watches gitops/demo in this repo and deploys it to the gitops-demo namespace, with automated sync, prune and self heal turned on.
+
+* Self heal (evidence 15): I scaled the Deployment to 5 by hand. Argo CD put it back to the 2 replicas in Git within about 3 seconds.
+* Git to cluster (evidence 16): I changed replicas from 3 to 2 in Git and pushed. The cluster followed 59 seconds later.
+* Prune (evidence 17): I added a ConfigMap to Git and it appeared 124 seconds later. I removed it from Git and it was deleted 4 minutes 25 seconds later.
+* Changes made in the cluster are noticed at once. Changes made in Git are noticed on a polling interval, which took between 59 seconds and about 4 and a half minutes in my runs.
+
 ## What I learned
 
 * Readiness decides whether a pod receives traffic. Liveness decides whether it gets restarted.
@@ -40,7 +49,10 @@ One laptop, a tiny app, low load and three trials each. The numbers show directi
     kind load docker-image kubelab:v2.1 --name lab
     kubectl --context kind-lab apply -f manifests/01-basics/
     kubectl --context kind-lab apply -f manifests/02-probes/02-deployment-graceful.yaml
+    kubectl --context kind-lab create namespace argocd
+    kubectl --context kind-lab apply --server-side -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.4/manifests/install.yaml
+    kubectl --context kind-lab apply -f gitops/application.yaml
 
 ## Next
 
-Not started yet: Argo CD, ingress, config and secrets, and a short lived EKS cluster built with Terraform and destroyed the same day.
+Not started yet: ingress, config and secrets, and a short lived EKS cluster built with Terraform and destroyed the same day.

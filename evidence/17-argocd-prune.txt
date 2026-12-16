@@ -1,0 +1,7 @@
+===== prune: add a ConfigMap to Git, then remove it from Git
+pushed add at 17:21:23
+17:23:27 ConfigMap exists in cluster
+pushed removal at 17:23:29
+17:27:54 ConfigMap gone from cluster
+NAME           SYNC STATUS   HEALTH STATUS
+kubelab-demo   Synced        Healthy
