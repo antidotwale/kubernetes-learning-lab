@@ -1,19 +1,46 @@
 # kubernetes-learning-lab
 
-Kubernetes learning lab: kind locally first, then a short lived EKS cluster.
+Personal lab on my own laptop, built to learn how Kubernetes behaves when things go wrong. It is not work I did for any employer or client. Every number below comes from a file in the evidence folder.
 
-> Personal lab project. Built in my own AWS, Azure and GitHub accounts for learning and practice. It is not work I did for any employer or client.
+## Setup
 
-## What this builds
+* A kind cluster named lab: one control plane and two workers.
+* A small Python web server (app/server.py) built as the image kubelab:v2.1, with a configurable startup delay.
+* A load generator pod sends about 10 requests a second to the Service while I change things underneath it.
 
-Deployments, services, ingress, config and secrets, and probes on kind. Then the same app on a Terraform built EKS cluster that is destroyed the same day.
+## Stage 1: the basics (manifests/01-basics, evidence 01 to 07)
 
-## Status
+Cluster up, image tested locally, a bare Pod, a Deployment that heals itself when a pod is deleted, a Service, a rolling update to v2, and a bad image that I rolled back.
 
-- [ ] Built
-- [ ] Documented with screenshots or terminal output in /evidence
-- [ ] Destroyed and cost checked
+## Stage 2: probes and graceful shutdown (manifests/02-probes, evidence 08 to 14)
+
+What I measured:
+
+* No probes, rolling update under load: 58 of 156 requests came back as 503 and 2 failed to connect. (evidence 09)
+* Readiness and liveness probes, same update: 0 responses with 503 and 3 connection errors out of 358. (evidence 10)
+* My first graceful shutdown test (evidence 11) was flawed, so I kept it and wrote it up as flawed instead of hiding it. A diagnostic run (evidence 12) found 3 timeouts and 1 refused connection, each one at the moment a pod was killed.
+* Restart trials, three each (evidence 13): without a preStop sleep the load generator saw 3, 5 and 3 connection errors. With a 5 second preStop sleep it saw 0, 0 and 0.
+* Liveness (evidence 14): a stand in server deadlocks 20 seconds after it starts. hang-noprobe has no probe. hang-probe has a liveness probe, so Kubernetes restarts it.
+
+## What I learned
+
+* Readiness decides whether a pod receives traffic. Liveness decides whether it gets restarted.
+* When a pod is told to stop, removing it from the Service and sending SIGTERM happen at the same time. A short preStop sleep gives the removal time to spread.
+* A process that ignores SIGTERM as PID 1 waits out the full 30 second grace period before it is killed.
+* A good test measures the pods being killed, not the pods being created.
+
+## Limits
+
+One laptop, a tiny app, low load and three trials each. The numbers show direction. They are not a benchmark.
 
 ## How to run it
 
-Coming as I build it.
+    kind create cluster --config cluster/kind-config.yaml
+    docker build -t kubelab:v2.1 .
+    kind load docker-image kubelab:v2.1 --name lab
+    kubectl --context kind-lab apply -f manifests/01-basics/
+    kubectl --context kind-lab apply -f manifests/02-probes/02-deployment-graceful.yaml
+
+## Next
+
+Not started yet: Argo CD, ingress, config and secrets, and a short lived EKS cluster built with Terraform and destroyed the same day.
