@@ -1,0 +1,27 @@
+===== argocd git to cluster: Git changed from 3 to 2 replicas, push finished 17:16:02
+17:16:02 desired=3
+17:16:05 desired=3
+17:16:08 desired=3
+17:16:12 desired=3
+17:16:15 desired=3
+17:16:18 desired=3
+17:16:21 desired=3
+17:16:24 desired=3
+17:16:27 desired=3
+17:16:30 desired=3
+17:16:33 desired=3
+17:16:36 desired=3
+17:16:39 desired=3
+17:16:43 desired=3
+17:16:46 desired=3
+17:16:49 desired=3
+17:16:52 desired=3
+17:16:55 desired=3
+17:16:58 desired=3
+17:17:01 desired=2
+===== application and pods
+NAME           SYNC STATUS   HEALTH STATUS
+kubelab-demo   Synced        Healthy
+NAME                       READY   STATUS    RESTARTS   AGE
+kubelab-7fddf6ff5c-c8g87   1/1     Running   0          11m
+kubelab-7fddf6ff5c-lff7h   1/1     Running   0          11m

@@ -1,0 +1,8 @@
+===== argocd self heal: scaled to 5 by hand, Git says 2
+17:09:47
+deployment.apps/kubelab scaled
+17:09:48 desired=5
+17:09:50 desired=2
+===== application status
+NAME           SYNC STATUS   HEALTH STATUS
+kubelab-demo   Synced        Healthy
