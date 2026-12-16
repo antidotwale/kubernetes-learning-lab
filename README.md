@@ -18,9 +18,9 @@ What I measured:
 
 * No probes, rolling update under load: 58 of 156 requests came back as 503 and 2 failed to connect. (evidence 09)
 * Readiness and liveness probes, same update: 0 responses with 503 and 3 connection errors out of 358. (evidence 10)
-* My first graceful shutdown test (evidence 11) was flawed, so I kept it and wrote it up as flawed instead of hiding it. A diagnostic run (evidence 12) found 3 timeouts and 1 refused connection, each one at the moment a pod was killed.
+* My first graceful shutdown test (evidence 11) is kept as a flawed test. With the preStop sleep in place it still showed 4 connection errors and no 503 responses out of 346 requests, and it could not tell me why. A diagnostic run (evidence 12) found 3 timeouts and 1 refused connection, each one at the moment a pod was killed, which is why the restart trials below hit the pod being killed.
 * Restart trials, three each (evidence 13): without a preStop sleep the load generator saw 3, 5 and 3 connection errors. With a 5 second preStop sleep it saw 0, 0 and 0.
-* Liveness (evidence 14): a stand in server deadlocks 20 seconds after it starts. hang-noprobe has no probe. hang-probe has a liveness probe, so Kubernetes restarts it.
+* Liveness (evidence 14): a stand in server, not the real app, answers for 20 seconds and then deadlocks. hang-noprobe has no probe: it stayed Running with 0 restarts while it stopped answering. hang-probe has a liveness probe: the probe timed out, Kubernetes killed the container and its restart count went to 1.
 
 ## What I learned
 
